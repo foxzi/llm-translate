@@ -182,3 +182,17 @@ func TestAPIHealth(t *testing.T) {
 	}
 	checkGolden(t, "health", rec.Body.Bytes())
 }
+
+func TestAnalysisConfig(t *testing.T) {
+	cfg := &config.Config{DefaultProvider: "vllm", Providers: map[string]config.ProviderConfig{"vllm": {Model: "tr"}}}
+	if analysisConfig(cfg) != cfg {
+		t.Fatal("expected cfg unchanged without analysis_model")
+	}
+	cfg.Settings.AnalysisModel = "an"
+	if m := analysisConfig(cfg).Providers["vllm"].Model; m != "an" {
+		t.Fatalf("analysis model = %q", m)
+	}
+	if cfg.Providers["vllm"].Model != "tr" {
+		t.Fatal("original config modified")
+	}
+}

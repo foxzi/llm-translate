@@ -100,6 +100,7 @@ settings:
   time_focus: false         # Analyze temporal focus (past/present/future) and detect predictions
   ad_detect: false          # Detect advertising content (direct, native, sponsored, PR)
   parallel_analysis: false  # Analyze the original text in parallel with translation
+  analysis_model: ""        # API server: model for analysis (default: same as translation)
   summary: 0                # Add a summary of N sentences (0 = disabled)
 
   # API server settings (--api), see docs/en/api-server.md (docs/ru/api-server.md in Russian)

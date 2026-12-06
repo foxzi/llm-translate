@@ -133,6 +133,10 @@ Response:
 Tokens are counted from the `usage` object of the provider responses; if the
 provider does not return it, they are 0.
 
+`settings.analysis_model` sets a separate model of the default provider
+for analysis, e.g. a dedicated translation model for the text and a
+general model for the analysis. Empty means the translation model.
+
 `detected_language` is set only when all of this holds:
 
 - the original text is analyzed: `translate` is `false`, or

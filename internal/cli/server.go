@@ -290,6 +290,23 @@ func applyRequestAnalyses(s *config.Settings, in apiRequest) error {
 	return nil
 }
 
+// analysisConfig returns cfg with the default provider's model replaced by
+// Settings.AnalysisModel, or cfg itself when it is not set.
+func analysisConfig(cfg *config.Config) *config.Config {
+	if cfg.Settings.AnalysisModel == "" {
+		return cfg
+	}
+	c := *cfg
+	c.Providers = make(map[string]config.ProviderConfig, len(cfg.Providers))
+	for k, v := range cfg.Providers {
+		c.Providers[k] = v
+	}
+	p := c.Providers[c.DefaultProvider]
+	p.Model = cfg.Settings.AnalysisModel
+	c.Providers[c.DefaultProvider] = p
+	return &c
+}
+
 // processRequest translates the title and text and runs the analyses enabled
 // in cfg. Without a title, with translation on and no new options it behaves
 // like translateAndAnalyze. The language is detected whenever the original
@@ -298,9 +315,10 @@ func processRequest(ctx context.Context, cfg *config.Config, req translator.Tran
 	var out apiResponse
 	detect := req.SourceLang == "" || req.SourceLang == "auto"
 
+	acfg := analysisConfig(cfg)
 	analyze := func(text, lang string, detect bool) {
 		// A Translator is not safe for concurrent use, so each goroutine gets its own.
-		fm, failed := runAnalysis(ctx, translator.New(cfg, verbose), cfg, joinTitle(title, text), lang, detect, verbose)
+		fm, failed := runAnalysis(ctx, translator.New(acfg, verbose), acfg, joinTitle(title, text), lang, detect, verbose)
 		out.Summary, _ = fm["summary"].(string)
 		out.DetectedLanguage, _ = fm["language"].(string)
 		delete(fm, "summary")

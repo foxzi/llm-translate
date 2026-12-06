@@ -42,6 +42,9 @@ type Settings struct {
 	Summary int `yaml:"summary"`
 
 	ParallelAnalysis bool `yaml:"parallel_analysis"`
+	// AnalysisModel, if set, replaces the default provider's model for
+	// analysis requests of the API server (translation keeps the default).
+	AnalysisModel string `yaml:"analysis_model"`
 
 	// APIToken, if set, is required as a Bearer token by the API server.
 	APIToken string `yaml:"api_token"`
